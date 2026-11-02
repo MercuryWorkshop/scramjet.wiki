@@ -6,6 +6,7 @@ Scramjet allows you to sandbox arbitrary web content, bypass CORS restrictions o
 
 
 I want to...
-- [Bootstrap a new app](https://example.com)
-- [Install into a existing app](https://example.com)
-- [Configure Scramjet](https://example.com)
+- [Bootstrap a new app](#Bootstrap-a-new-app)
+- [Install into an existing app](#Install-into-an-existing-app)
+- [Configure Scramjet](#Configure-Scramjet)
+- 
