@@ -9,4 +9,3 @@ I want to...
 - [Bootstrap a new app](#Bootstrap-a-new-app)
 - [Install into an existing app](#Install-into-an-existing-app)
 - [Configure Scramjet](#Configure-Scramjet)
-- 

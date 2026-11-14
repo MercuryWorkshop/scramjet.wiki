@@ -1,6 +1,6 @@
 # Configure Scramjet
 
-You can configure Scramjet at four levels:
+You can configure Scramjet in four categories:
 
 1. **[Bootstrap options](#bootstrap-options):** only if you use `@mercuryworkshop/proxy-bootstrap`. They control which files are served and which transport is used.
 2. **[Controller config](#controller-config):** where the files live, the URL prefix, and how URLs are encoded.
@@ -81,7 +81,8 @@ config: {
 },
 ```
 
-> **Important:** the codec functions are converted to strings with `Function.prototype.toString()` and inserted into every proxied page and worker. They have to be **self-contained**: no imports, no outside variables, nothing the bundler might rename. Use only built-ins such as `btoa`, `encodeURIComponent`, and `String`.
+> [!IMPORTANT] 
+> The codec functions are converted to strings with `Function.prototype.toString()` and inserted into every proxied page and worker. They have to be **self-contained**: no imports, no outside variables, nothing the bundler might rename. Use only built-ins such as `btoa`, `encodeURIComponent`, and `String`.
 
 ---
 
@@ -126,7 +127,7 @@ const controller = new Controller({
 
 ### Per-site flags
 
-`siteFlags` maps **regular expression strings** to partial flag objects. Each key is tested against the full URL (`href`). If a key matches and its object sets the flag being checked, that value is used. Otherwise the global value applies.
+`siteFlags` maps **regex (regular expression) strings** to partial flag objects. Each key is tested against the full URL (`href`). If a key matches and its object sets the flag being checked, that value is used. Otherwise the global value applies.
 
 ```js
 siteFlags: {
@@ -217,7 +218,7 @@ class BlockAdsPlugin extends ManagedPlugin {
 | `frame.hooks.init.pre` / `init.post` | Before and after Scramjet hooks a proxied window | `context.window`, `context.client`, `context.isTopLevel` |
 | `frame.hooks.error.request` | A request handler threw | Set `props.setResponse` to show your own error page, or `props.suppressError` to stop the console log |
 
-Example: a custom error page.
+Here is an example that uses `frame.hooks.error.request` to add a custom error page:
 
 ```js
 this.tap(frame.hooks.error.request, (context, props) => {
@@ -260,5 +261,7 @@ import { server as wisp } from "@mercuryworkshop/wisp-js/server";
 wisp.options.allow_private_ips = false;
 wisp.options.allow_loopback_ips = false;
 ```
+
+For a list of options, refer to [wisp-js - Changing Server Settings](https://github.com/MercuryWorkshop/wisp-js/blob/master/README.md#changing-server-settings)
 
 The Scramjet dev server sets both of these to `true` so it can proxy `localhost`. Allowing private or loopback IPs lets proxy users reach services on your server's internal network. Only turn these on for local development.

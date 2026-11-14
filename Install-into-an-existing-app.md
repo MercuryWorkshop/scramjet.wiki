@@ -2,22 +2,22 @@
 
 This page shows how to add Scramjet to a site or Node server you already have. There are two ways to do it:
 
-- **[Option A: Use `proxy-bootstrap`](#option-a-use-proxy-bootstrap).** Add two route handlers to your Node server. Scramjet's client files are downloaded and served for you. This is the least work.
+- **[Option A: Use `proxy-bootstrap`](#option-a-use-proxy-bootstrap).** Add two route handlers to your Node server. Scramjet's client files are downloaded and served for you. This is the easiest option.
 - **[Option B: Manual setup](#option-b-manual-setup).** Install the packages, serve the files yourself, and create the controller in your own code. Use this if you want pinned versions, a bundler (Vite, rspack, etc.), a static host, or a server that isn't Node.
 
-If you're starting from nothing, [Bootstrap a new app](Bootstrap-a-new-app) is faster.
+If you're starting from nothing, [Bootstrap a new app](Bootstrap-a-new-app) is faster, but doesn't give you control over what UI framework or bundler you want to use.
 
-## How the pieces fit together
+## All packages and their purpose
 
-| Piece | Package | Runs in | Job |
+| Package name | Package | Runs in | Purpose |
 | --- | --- | --- | --- |
-| Scramjet core | `@mercuryworkshop/scramjet` | page + proxied frames | Rewrites HTML, JS, and CSS, and sandboxes the proxied page |
-| Controller | `@mercuryworkshop/scramjet-controller` | page + service worker | Connects your page, the service worker, and the frames to each other |
-| Transport | `@mercuryworkshop/libcurl-transport` or `@mercuryworkshop/epoxy-transport` | page | Makes the real network requests over Wisp |
-| Wisp server | `@mercuryworkshop/wisp-js` (or any Wisp server) | your server | Tunnels TCP over a WebSocket |
-| Utils (optional) | `@mercuryworkshop/scramjet-utils` | page | Ready-made plugins: HTTP cache, URL watcher, and others |
+| Scramjet core | `@mercuryworkshop/scramjet` | Page + proxied frames | Rewrites HTML, JS, and CSS, and sandboxes the proxied page |
+| Controller | `@mercuryworkshop/scramjet-controller` | Page + service worker | Connects your page, the service worker, and the frames to each other |
+| Transport | `@mercuryworkshop/libcurl-transport` or `@mercuryworkshop/epoxy-transport` | Page | Makes the real network requests over Wisp |
+| Wisp server | `@mercuryworkshop/wisp-js` (or any Wisp server) | Your server | Tunnels TCP over a WebSocket |
+| Utils (optional) | `@mercuryworkshop/scramjet-utils` | Page | Ready-made plugins: HTTP cache, URL watcher, and others |
 
-A request from a proxied frame goes: frame → service worker → controller (in your page) → transport → Wisp server → the real website.
+A request from a proxied frame follows this path: frame => service worker => controller (in your page) => transport => Wisp server => the real website.
 
 ## Requirements
 
@@ -62,7 +62,9 @@ server.on("upgrade", (req, socket, head) => {
 	// ...your own websocket handling, if any...
 	socket.destroy();
 });
-server.listen(8080);
+server.listen(3030, () => {
+	console.log("Server is running on port 3030");
+});
 ```
 
 **Plain `node:http`**
@@ -80,10 +82,12 @@ const server = http.createServer((req, res) => {
 server.on("upgrade", (req, socket, head) => {
 	if (!routeUpgrade(req, socket, head)) socket.destroy();
 });
-server.listen(8080);
+server.listen(3030, () => {
+	console.log("Server is running on port 3030");
+});
 ```
 
-With other frameworks (Fastify, Koa, Hono on Node), the idea is the same: give the raw `IncomingMessage` and `ServerResponse` to `routeRequest`, and the raw upgrade arguments to `routeUpgrade`.
+With other server frameworks (Fastify, Koa, Hono on Node), the idea is the same: give the raw `IncomingMessage` and `ServerResponse` to `routeRequest`, and the raw upgrade arguments to `routeUpgrade`.
 
 `bootstrap()` takes these routes for itself (all paths can be changed, see [Bootstrap options](Configure-Scramjet#bootstrap-options)):
 
@@ -123,7 +127,7 @@ That's all. `initBootstrap()` registers the service worker, loads the bundles, c
 
 - **Only the libcurl transport is served.** `routeRequest` doesn't currently serve `epoxyClientPath`, so `transport: "epoxy"` downloads Epoxy but the browser can't load it. `"bare"` isn't implemented yet. If you need Epoxy, use Option B.
 - **Wisp always uses `/wisp/`.** `routeUpgrade` only accepts upgrades on `/wisp/`, whatever `wispPath` is set to.
-- **Packages are downloaded on every start.** The server needs to reach the npm registry at startup. See [How the bootstrap works](Bootstrap-a-new-app#how-the-bootstrap-works).
+- **Packages are downloaded on every start.** The server needs to reach the npm registry at startup. If you already have the same version of a package, it will not be re-downloaded. See [How the bootstrap works](Bootstrap-a-new-app#how-the-bootstrap-works).
 
 ---
 
@@ -133,15 +137,16 @@ That's all. `initBootstrap()` registers the service worker, loads the bundles, c
 
 ```sh
 # client side
-npm install @mercuryworkshop/scramjet @mercuryworkshop/scramjet-controller \
+# controller requires the version of scramjet it needs, so you don't need to download it seperately
+npm install @mercuryworkshop/scramjet-controller \ 
             @mercuryworkshop/libcurl-transport
 # optional plugins
 npm install @mercuryworkshop/scramjet-utils
 # server side (if you host your own Wisp server)
-npm install @mercuryworkshop/wisp-js
+npm install @mercuryworkshop/wisp-js # or any other Wisp server
 ```
 
-You can use `@mercuryworkshop/epoxy-transport` instead of `libcurl-transport`. The controller checks the Scramjet version at runtime, so install a `scramjet` version that matches what your `scramjet-controller` version expects (see the controller's `package.json`).
+You can use `@mercuryworkshop/epoxy-transport` instead of `libcurl-transport`. The controller checks the Scramjet version at runtime, so if you install Scramjet seperately, install a version that matches what your `scramjet-controller` version expects (see the controller's `package.json`).
 
 ### 2. Serve the static files
 
@@ -189,7 +194,7 @@ export default {
 };
 ```
 
-**Static hosting:** copy the two `dist/` folders into your public directory as `scramjet/` and `controller/`. In that case you also need an external Wisp server (step 4).
+**Static hosting:** copy the two `dist/` folders into your public directory as `scramjet/` and `controller/`. When statically hosting, you also need an external Wisp server (step 4).
 
 ### 3. Add a service worker
 
@@ -223,7 +228,9 @@ server.on("upgrade", (req, socket, head) => {
 });
 ```
 
-You can also use any other Wisp-compatible server (for example [epoxy-server](https://github.com/MercuryWorkshop/epoxy-tls/tree/multiplexed/server)) and point the transport at its URL.
+You can also use any other Wisp-compatible server (for example [epoxy-server](https://github.com/MercuryWorkshop/epoxy-tls/tree/multiplexed/server), [wisp-server-python](https://github.com/MercuryWorkshop/wisp-server-python), etc.) and point the transport at its URL.
+
+For a list of Wisp server implementations, see [wisp-protocol - Server Implementations](https://github.com/MercuryWorkshop/wisp-protocol#server-implementations).
 
 ### 5. Create the controller
 
