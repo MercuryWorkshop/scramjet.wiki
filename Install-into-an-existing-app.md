@@ -186,8 +186,8 @@ export default {
 		viteStaticCopy({
 			structured: false,
 			targets: [
-				{ src: scramjetPath, dest: "scramjet" },
-				{ src: controllerPath, dest: "controller" },
+				{ src: scramjetPath + "/*", dest: "scramjet" },
+				{ src: controllerPath + "/*", dest: "controller" },
 			],
 		}),
 	],
