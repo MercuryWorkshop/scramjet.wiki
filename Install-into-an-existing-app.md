@@ -234,7 +234,17 @@ For a list of Wisp server implementations, see [wisp-protocol - Server Implement
 
 ### 5. Create the controller
 
-With a bundler:
+> **Note:** The ESM builds of `@mercuryworkshop/scramjet` and `@mercuryworkshop/scramjet-controller` (`scramjet-external.mjs` and `controller-external.mjs`) are stubs. They just re-export whatever the IIFE bundles put on `globalThis.$scramjet` and `globalThis.$scramjetController`. Even with a bundler, you still have to load `/scramjet/scramjet.js` and `/controller/controller.api.js` with `<script>` tags in your HTML before your bundle runs. Importing the packages alone does not include Scramjet in your bundle.
+
+With a bundler, add the script tags first:
+
+```html
+<script src="/scramjet/scramjet.js"></script>
+<script src="/controller/controller.api.js"></script>
+<script type="module" src="/main.js"></script>
+```
+
+Then use the imports in your own code:
 
 ```js
 import { Controller } from "@mercuryworkshop/scramjet-controller";
